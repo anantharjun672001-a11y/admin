@@ -1,0 +1,44 @@
+{% extends "employee_layout.html" %}
+{% block body %}
+	<nav>
+	  <ol class="breadcrumb mt-5">
+		<li class="breadcrumb-item"><a href="/employee_home">Home</a></li>
+		<li class="breadcrumb-item"><a href="/employee_customer">Customers</a></li>
+		<li class="breadcrumb-item active">Customers Details</li>
+	  </ol>
+	</nav>
+	{%include "flash.html"%}
+	<table class='table table-bordered table-hover table-striped mt-2' id='myTable'>
+		<thead>
+			<tr class='table-dark'>
+				<th>S.No</th>
+				<th>Customer Name</th>
+				<th>Contact Number</th>
+				<th>Address</th>
+				<th>Customer Status</th>
+				<th>Edit</th>
+				<th>Delete</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for row in customer %}
+			<tr>
+				<td>{{forloop.counter}}</td>
+				<td>{{row.cuname}}</td>
+				<td>{{row.contactno}}</td>
+				<td>{{row.addr}}</td>
+				<td>{{row.cu_status}}</td>
+				<td><a href='/employee_customer_edit/{{ row.cuid }}' class='btn btn-success btn-sm'>Edit</a></td>
+				<td><a href='/no/{{ row.cuid }}' class='confirm btn btn-danger btn-sm'>Remove</a></td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	<script src="https://code.jquery.com/jquery-3.7.1.min.js" ></script>
+	<script>
+		$(document).on('click','.confirm',function(){
+			return confirm('Are you Sure Delete this ?');
+		});
+	</script>
+
+{% endblock %}

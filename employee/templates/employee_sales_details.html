@@ -1,0 +1,39 @@
+{% extends 'employee_layout.html' %}
+{% block body %}
+	<nav>
+		<ol class='breadcrumb mt-5'>
+			<li class='breadcrumb-item'><a href='/employee_home'>Home</a></li>
+			<li class='breadcrumb-item '><a href='/employee_sales'>Sales Entry</a></li>
+			<li class='breadcrumb-item active'>View Sales</li>
+		</ol>
+	</nav>
+	{% include 'flash.html' %}
+		<table class='table table-bordered table-hover table-striped mt-2' id='myTable'>
+			<thead class='table-dark'>
+				<tr>
+					<td>S.No</td>
+					<td>Bill No</td>
+					<td>Date</td>
+					<td>Total Amount</td>
+					<td>Print</td>
+					<td>Edit</td>
+					<td>Delete</td>
+				</tr>
+			</thead>
+			<tbody>
+				{% for row in sales %}
+				<tr>
+					
+					<td>{{forloop.counter}}</td>
+					<td>{{row.bill_no}}</td>
+					<td>{{row.date}}</td>
+					<td>{{row.total_amt}}</td>
+					<td><a href='/pdf/{{row.sale_id}}' class='btn btn-info btn-sm' >Print</a></td>
+					<td><a href='/employee_sales_edit/{{ row.sale_id }}' class='btn btn-success btn-sm'>Edit</a></td>
+					<td><a href='/cancel_data/{{ row.sale_id }}' class='confirm btn btn-danger btn-sm'>Delete</a></td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+
+{% endblock %}

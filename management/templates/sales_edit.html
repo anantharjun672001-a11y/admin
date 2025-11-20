@@ -1,0 +1,179 @@
+{% extends 'admin_layout.html' %}
+{% block body %}
+	
+	<style>
+		#amt{
+			text-align:right;
+			font-weight:bold;
+		}
+		
+	</style>
+	<nav>
+		<ol class='breadcrumb mt-5'>
+			<li class='breadcrumb-item'><a href='/home'>Home</a></li>
+			<li class='breadcrumb-item active'>Sales Entry</li>
+			<li class='breadcrumb-item'><a href='/view_sales'>View Sales</a></li>
+		</ol>
+	</nav>
+	<div class='container-fluid'>
+		<div class='row mt-2'>
+			<div class='col-md-12'>
+			{% include 'flash.html' %}
+				<div class='col-md-6'>
+				<form method='post' autocomplete='off' id='sales_form'>
+				{% csrf_token %}
+					<div class='form-group'>
+						<label>Bill No</label>
+						<input type='text' name='bill_no' class='form-control mt-2' value='{{sales.bill_no}}' >
+						<input type='hidden' name='sale_id' value='{{ sales.sale_id }}'>
+
+					</div>
+					<div class='form-group'>
+						<label>Date</label>
+						<input type='text' name='date' id='datepicker' class='form-control mt-2' value='{{ sales.date|date:"Y-m-d" }}'  >
+					</div>
+					<div class='form-group'>
+						<label>Customer</label>
+						<select name='cuid' class='form-control my-select  mt-2' >
+							<option>Select</option>
+							{% for row in customer %}
+								{% if row.cuid == sales.cuid %}
+									<option selected value='{{row.cuid}}'>{{row.cuname}}</option>
+								{% else %}
+									<option value='{{row.cuid}}'>{{row.cuname}}</option>
+								{% endif %}
+							{% endfor %}
+						</select>
+					</div>
+				
+					<table class='table table-borderd table-hover table-striped mt-1'>
+						<thead>
+							<tr class='table-dark text-center'>
+								<th>Product</th>
+								<th>Price</th>
+								<th>Quantity</th>
+								<th>Total</th>
+								<th>Remove</th>
+							</tr>
+						</thead>
+						<tbody id="tbl">
+							{% for row in sales_products %}
+                                <tr>
+                                    <td>
+                                        <select class='product form-control form-control-sm my-select' name='pid[]'>
+                                            <option>Select Product</option>
+                                            {% for rw in product %}
+												{% if row.pid == rw.pid  %}
+													<option selected value='{{ rw.pid }}'>{{ rw.pname }}</option>
+												{% else %}
+													<option value='{{ rw.pid }}'>{{ rw.pname }}</option>
+												{% endif %}
+											{% endfor %}
+                                        </select>
+                                    </td>
+                                    <td><input type='number' onkeyup='multi()' class='price form-control form-control-sm' value='{{ row.rate }}' name='rate[]'></td>
+                                    <td><input type='number' class='qty form-control form-control-sm' value='{{ row.qty }}' name='qty[]' onkeyup='multi()'></td>
+                                    <td><input type='number' class='tot form-control form-control-sm' value='{{ row.sub_tot }}' name='sub_tot[]' readonly></td>
+                                    <td>
+										<i class='ti ti-letter-x btn btn-danger btn-sm confirm'onclick='remove_row(this)'></i>
+										
+									</td>
+                                </tr>
+							{% endfor %}
+
+						</tbody>
+
+						<tfoot>
+							<tr>
+								<td><input class='btn btn-success btn-sm' type='button' value='Add Row' onclick='add_row()'></td>
+								<td></td>
+								<td id='amt'>Net Amount:</td>
+								<td><input type='number' id='grandTot' name='total_amt' value='{{ sales.total_amt }}' class='form-control form-control-sm' readonly></td>
+								<td></td>
+							</tr>
+                        </tfoot>
+					</table>
+					<input type='submit' name='submit' value="Submit" class='btn btn-primary'>
+				</form>
+			</div>
+		</div>
+	</div>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script>
+		function add_row() {
+			var table = document.getElementById("tbl");
+			var row = table.insertRow();
+			
+			
+			var html = "" +
+				"<td>" +
+					"<select class='product form-control form-control-sm my-select' name='pid[]'>" +
+						"<option>Select Product</option>" +
+						"{% for row in product %}<option value='{{ row.pid }}'>{{ row.pname }}</option>{% endfor %}" +
+					"</select>" +
+				"</td>" +
+				"<td><input type='number' class='price form-control form-control-sm' onkeyup='multi()' name='rate[]'></td>" +
+				"<td><input type='number' class='qty form-control form-control-sm' name='qty[]' onkeyup='multi()'></td>" +
+				"<td><input type='number' class='tot form-control form-control-sm' name='sub_tot[]' readonly></td>" +
+				"<td><i class='ti ti-letter-x btn btn-danger btn-sm confirm' onclick='remove_row(this)'></i></td>";
+
+			row.innerHTML = html;
+			
+			
+			$(row).find('.my-select').select2();
+		}
+
+
+
+    function remove_row(e) {
+        let tbl = document.getElementById("tbl");
+        let rows = tbl.querySelectorAll("tr");
+        if (rows.length > 1) {
+            e.closest('tr').remove();
+            multi();
+        }
+    }
+
+
+    function multi() {
+        let prices = document.getElementsByClassName('price');
+        let quantities = document.getElementsByClassName('qty');
+        let totals = document.getElementsByClassName('tot');
+        let grandTotal = 0;
+
+        for (let i = 0; i < prices.length; i++) {
+            let price = Number(prices[i].value);
+            let qty = Number(quantities[i].value);
+            let total = price * qty;
+            totals[i].value = total;
+            grandTotal += total;
+        }
+
+        document.getElementById('grandTot').value = grandTotal;
+    }
+
+
+	/*$(document).ready(function(){
+		$('#sales_form').on('submit',function(e){
+			e.preventDefault(); 
+			
+			
+			console.log($('#sales_form').serialize());
+			$.ajax({
+				url: "{% url 'ajax_update_sales' %}",
+				type: "POST",
+				data: $('#sales_form').serialize(),
+				headers: {
+					'X-CSRFToken': '{{ csrf_token }}'
+				},
+				success: function(res){
+					console.log(res.message);
+					alert("Sales updated successfully");
+					//location.reload();
+				},
+			});
+		});
+	});
+    */
+	</script>	
+{% endblock %}

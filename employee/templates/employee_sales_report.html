@@ -1,0 +1,36 @@
+{% extends 'employee_layout.html' %}
+{% block body %}
+	
+	<nav>
+		<ol class='breadcrumb mt-5'>
+			<li class='breadcrumb-item'><a href='/employee_home'>Home</a></li>
+			<li class='breadcrumb-item active'>Sales Report</li>
+		
+		</ol>
+	</nav>
+	
+	<table class='table table-bordered table-hover table-striped mt-2' id='myTable'>
+		<thead class='table-dark'>
+			<tr>
+				<td>S.No</td>
+				<td>Bill No</td>
+				<td>Date</td>
+				<td>Customer</td>
+				<td>Total Amount</td>
+				
+			</tr>
+		</thead>
+		<tbody>
+			{% for row in sales %}
+			<tr>
+				
+				<td>{{forloop.counter}}</td>
+				<td>{{row.bill_no}}</td>
+				<td>{{row.date}}</td>
+				<td>{{row.cuname}}</td>
+				<td>Rs. {{row.total_amt}}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+{% endblock %}

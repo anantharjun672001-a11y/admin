@@ -1,0 +1,44 @@
+{% extends "admin_layout.html" %}
+{% block body %}
+	<nav>
+	  <ol class="breadcrumb mt-5">
+		<li class="breadcrumb-item"><a href="/home">Home</a></li>
+		<li class="breadcrumb-item"><a href="/product">Products</a></li>
+		<li class="breadcrumb-item active">Products Details</li>
+	  </ol>
+	</nav>
+	{% include 'flash.html' %}
+	<table class='table table-bordered table-hover table-striped mt-2'  id='myTable'>
+		<thead>
+			<tr class='table-dark'>
+				<th>S.No</th>
+				<th>Category</th>
+				<th>Product Name</th>
+				<th>Rate</th>
+				<th>Supplier Name</th>
+				<th>Edit</th>
+				<th>Delete</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for row in product %}
+			<tr>
+				<td>{{forloop.counter}}</td>
+				<td>{{row.cname}}</td>
+				<td>{{row.pname}}</td>
+				<td>{{row.rate}}</td>
+				<td>{{row.sname}}</td>
+				<td><a href='/product_edit/{{ row.pid }}' class='btn btn-success btn-sm'>Edit</a></td>
+				<td><a href='/can/{{ row.pid }}' class='confirm btn btn-danger btn-sm'>Remove</a></td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	<script src="https://code.jquery.com/jquery-3.7.1.min.js" ></script>
+	<script>
+		$(document).on('click','.confirm',function(){
+			return confirm('Are you Sure Delete this ?');
+		});
+	</script>
+
+{% endblock %}

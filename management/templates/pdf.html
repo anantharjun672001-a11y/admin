@@ -1,0 +1,108 @@
+<html>
+	<head>
+		<title>Print</title>
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.1/css/font-awesome.css"/>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+	</head>
+	<body style="line-height:5px;">
+	
+		<a href='/view_sales'><h4><i class="fa fa-chevron-circle-left" aria-hidden="true"></i> Back</h4></a>
+		<div class="container">
+			<div class="row justify-content-center">
+				<div class="col-md-4 p-4" style='background-color:#e8e8e6;'>
+				<div class="col-md-12" style='background-color:#e8e8e6;' >
+					<div class="jumbotron p-3" id='my-element'>
+						<div>
+							<h3 class="text-center" style='font-family:Forte;margin:0;padding:0;'>Sellers</h3>
+							<hr style='border:none;border-top:1px dashed black;background-color:#e8e8e6;margin:0;'>
+							<h6 class="text-center fw-bold" style='font-family:Eras Bold ITC;margin:0;padding:0;'>AVENUE SUPERMARKETS LTD</h6>
+							<hr style='border:none;border-top:1px dashed black;background-color:#e8e8e6;margin:0;'>
+							<p class='text-center fw-bold' style='font-size:10px;margin:7;padding:0;'>CIN :-L51900MH2000PLC126473</p>
+							<p class='text-center fw-bold' style='font-size:10px;margin:7;padding:0;'>GSTIN :-24AACCA8432H1ZW</p>
+							<p class='text-center fw-bold' style='font-size:10px;margin:7;padding:0;'>FSSAI No.10715026000439</p>
+							<hr style='border:none;border-top:1px dashed black;background-color:#e8e8e6;margin:0;'>
+							<h6 class="text-center fw-bold" style='font-family:Eras Bold ITC;margin:0;padding:0;'>SELLERS</h6>
+							<p class='text-center fw-bold' style="font-size:10px;margin:7;padding:0;">Gandhi Road,</p>
+							<p class='text-center fw-bold' style="font-size:10px;margin:7;padding:0;">Narasus Back Side,</p>
+							<p class='text-center fw-bold' style="font-size:10px;margin:7;padding:0;">Salem-636 005.</p>
+							<h6 class="text-center">_______Phone : 079-30933093_______</h6>
+							<hr style='border:none;border-top:1px dashed black;background-color:#e8e8e6;margin:0;'>
+						</div>
+						<div style="font-family:Courier Prime, monospace;">
+							<h6 class='text-center'>Invoice Bill</h6>
+							<div class="row justify-content-center">
+								<table class='text-center'>
+									<tr style="font-size:12px;">
+										<td>Bill No :{{sales.bill_no}}</td>
+										<td>Bill Dt :{{sales.date}}</td>
+									</tr>
+									<tr style="font-size:12px;">
+										
+										<td>Cashier :{{sales.status}}</td>
+									</tr>
+								</table>
+								<table>
+									<thead>
+										<tr style="font-size:12px;border-top:1px dashed black;border-bottom:1px dashed black">
+											<th>SN</th>
+											<th>Particulars</th>
+											<th>Qty</th>
+											<th>Rate</th>
+											<th>Value</th>
+										</tr>
+									</thead>
+									<tbody>
+									{% for row in sales_products %}
+										<tr style="font-size:13px;">
+											<td>{{forloop.counter}}</h2></td>
+											<td>{{row.pname}}</td>
+											<td>{{row.qty}}</td>
+											<td>{{row.rate}}</td>
+											<td>{{row.sub_tot}}</td>
+										</tr>
+									{% endfor %}
+									</tbody><hr>
+									<tfoot style='border-top:1px dotted black;'>
+										<tr style="border-bottom:1px dotted black;font-size:12px;">
+											<td colspan="4">Net Total</td>
+									
+											<td>{{sales.total_amt}}</td>
+										</tr>
+										<tr>
+											<td colspan='6' class="text-center" style="font-size:12px;">Amount Recevied</td>
+										</tr>
+									</tfoot>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			</div>
+		</div>
+		<div class='row'>
+			<div class='col-md-7'>
+			</div>
+			<div class='col-md-4 mt-2'>
+				<input type='button' class='btn btn-warning  mt-2' name='submit' value='Download' onclick='download()'>
+			</div>
+		</div>
+		<script>
+			function download(){
+				const element = document.querySelector('#my-element');
+				const options = {
+					filename: 'Bill.pdf',
+					margin: 0,
+					image: { type: 'jpeg', quality: 5 },
+					html2canvas: { scale: 2 },
+					jsPDF: { unit: 'in', format:[3, 11], orientation: 'portrait' },
+				};
+				html2pdf().set(options).from(element).save();
+			}
+		</script>
+	</body>
+</html>

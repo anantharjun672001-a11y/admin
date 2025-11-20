@@ -1,0 +1,29 @@
+{% extends "admin_layout.html" %}
+{% block body %}
+	<nav>
+		<ol class='breadcrumb mt-5'>
+			<li class='breadcrumb-item'><a href='/home'>Home</a></li>
+			<li class='breadcrumb-item active'>Category</li>
+			<li class='breadcrumb-item'><a href='/category_details'>Category Details</a></li>
+		</ol>
+	</nav>
+	
+	<div class='container-fluid'>
+		<div class='row mt-2'>
+			<div class='col-md-6'>
+			{% include 'flash.html' %}
+				<form method='post' autocomplete='off'>
+				{% csrf_token %}
+				
+					<div class='form-group'>
+						<label>Category Name</label>
+						<input type='text' name='cname'class='form-control mt-2'>
+					</div>
+					<input type='submit' name='submit' value="Submit" class='btn btn-primary'>
+				</form>
+			</div>
+		</div>
+	</div>
+
+
+{% endblock %}

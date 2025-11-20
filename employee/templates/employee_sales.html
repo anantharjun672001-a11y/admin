@@ -1,0 +1,180 @@
+{% extends 'employee_layout.html' %}
+{% block body %}
+<style>
+    #amt {
+        text-align: right;
+        font-weight: bold;
+    }
+	.my-select{
+		width:400px;
+	}
+</style>
+
+<nav>
+    <ol class='breadcrumb mt-5'>
+        <li class='breadcrumb-item'><a href='/employee_home'>Home</a></li>
+        <li class='breadcrumb-item active'>Sales Entry</li>
+        <li class='breadcrumb-item'><a href='/employee_sales_details'>View Sales</a></li>
+    </ol>
+</nav>
+
+<div class='container-fluid'>
+    <div class='row mt-2'>
+        <div class='col-md-12'>
+            {% include 'flash.html' %}
+            <form method='post' autocomplete='off'>
+                {% csrf_token %}
+                <div class='row'>
+                    <!-- Form section - half width -->
+                    <div class='col-md-6'>
+                        <div class='form-group'>
+                            <label>Bill No</label>
+                            <input type='text' name='bill_no' class='form-control mt-2' value='{{ count }}' readonly>
+                        </div>
+
+                        <div class='form-group'>
+                            <label>Date</label>
+                            <input type='text' name='date' id='datepicker' class='form-control mt-2'>
+                        </div>
+
+                        <div class='form-group'>
+                            <label>Customer</label>
+                            <select name='cuid' class='form-control   mt-2'id='my-select' >
+                                <option>Select</option>
+                                {% for row in customer %}
+                                    <option value='{{row.cuid}}'>{{row.cuname}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table section - full width -->
+                <div class='row mt-3'>
+                    <div class='col-md-12'>
+                        <table class='table table-bordered table-hover table-striped'>
+                            <thead>
+                                <tr class='table-dark text-center'>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                    <th>Remove</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl">
+                                <tr>
+                                   
+                                    <td>
+                                        <select class='product form-control form-control-sm my-select' name='pid[]'>
+                                            <option>Select Product</option>
+                                            {% for row in product %}
+                                                <option value="{{ row.pid }}">{{ row.pname }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td><input type='number' class='price form-control form-control-sm' name='rate[]'></td>
+                                    <td><input type='number' class='qty form-control form-control-sm' name='qty[]' onkeyup='multi()'></td>
+                                    <td><input type='number' class='tot form-control form-control-sm' name='sub_tot[]' readonly></td>
+                                    <td>
+										<i class='ti ti-letter-x btn btn-danger btn-sm confirm'onclick='remove_row(this)'></i>
+										
+									</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td><input class='btn btn-success btn-sm' type='button' value='Add Row' onclick='add_row()'></td>
+                                    <td></td>
+                                    <td id='amt'>Net Amount:</td>
+                                    <td><input type='number' id='grandTot' name='total_amt' class='form-control form-control-sm' readonly></td>
+                                   
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <input type='submit' name='submit' value="Submit" class='btn btn-primary mt-2'>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+
+	function add_row() {
+		var table = document.getElementById("tbl");
+		var row = table.insertRow();
+		var html = "" +
+			"<td>" +
+				"<select class='product form-control form-control-sm my-select' name='pid[]'>" +
+					"<option>Select Product</option>" +
+					"{% for row in product %}<option value='{{ row.pid }}'>{{ row.pname }}</option>{% endfor %}" +
+				"</select>" +
+			"</td>" +
+			"<td><input type='number' class='price form-control form-control-sm' name='rate[]'></td>" +
+			"<td><input type='number' class='qty form-control form-control-sm' name='qty[]' onkeyup='multi()'></td>" +
+			"<td><input type='number' class='tot form-control form-control-sm' name='sub_tot[]' readonly></td>" +
+			"<td><i class='ti ti-letter-x btn btn-danger btn-sm confirm' onclick='remove_row(this)'></i></td>";
+		row.innerHTML = html;
+	
+		$(row).find('.my-select').select2();
+	}
+	
+
+
+
+    /*function add_row() {
+        let tbl = document.getElementById("tbl");
+        let firstRow = tbl.querySelector("tr");
+        let newRow = firstRow.cloneNode(true);
+
+        // Reset inputs and selects
+        newRow.querySelectorAll('input, select').forEach(input => {
+            if (input.tagName === 'SELECT') {
+                input.selectedIndex = 0;
+            } else {
+                input.value = '';
+            }
+        });
+
+        tbl.appendChild(newRow);
+        serial_no();
+    }*/
+
+    function remove_row(e) {
+        let tbl = document.getElementById("tbl");
+        let rows = tbl.querySelectorAll("tr");
+        if (rows.length > 1) {
+            e.closest('tr').remove();
+            serial_no();
+            multi();
+        }
+    }
+
+    function serial_no() {
+        document.querySelectorAll(".sno").forEach((td, i) => {
+            td.innerText = i + 1;
+        });
+    }
+
+    function multi() {
+        let prices = document.getElementsByClassName('price');
+        let quantities = document.getElementsByClassName('qty');
+        let totals = document.getElementsByClassName('tot');
+        let grandTotal = 0;
+
+        for (let i = 0; i < prices.length; i++) {
+            let price = Number(prices[i].value);
+            let qty = Number(quantities[i].value);
+            let total = price * qty;
+            totals[i].value = total;
+            grandTotal += total;
+        }
+
+        document.getElementById('grandTot').value = grandTotal;
+    }
+
+	
+</script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "employee_layout.html" %}
+{% block body %}
+<style>
+	#icon{
+		font-size:40px;
+		text-align:center;
+		color:white;
+	}
+	a{
+		color:white;
+	}
+	
+</style>
+<div class='container-fluid'>
+	<div class="row mt-4 ">
+		<div class='col-md-1'>
+		</div>
+		
+        <div class="col-md-6 col-xl-3 ">
+          <div class="card bg-cyan-800">
+            <div class="card-body ">
+              <h6 class="mb-2 f-w-1200 text-gray-100">Total Customers</h6>
+              <i class="ti ti-users" id='icon'></i> <br><br>
+              <a href='employee_customer_details'>View Page</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="card bg-yellow-800">
+            <div class="card-body">
+              <h6 class="mb-2 f-w-1200 text-gray-100">Total Sales</h6>
+              <i class="ti ti-chart-bar" id='icon'></i> <br><br>
+              
+              <a href='employee_sales_report'>View Page</a>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+</div>
+
+{% endblock %}

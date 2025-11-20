@@ -1,0 +1,30 @@
+{% extends "admin_layout.html" %}
+{% block body %}
+	<nav>
+	  <ol class="breadcrumb mt-5">
+		<li class="breadcrumb-item"><a href="/home">Home</a></li>
+		<li class="breadcrumb-item"><a href="/admin_employee">Home</a></li>
+		<li class="breadcrumb-item active">Employee Details</li>
+	  </ol>
+	</nav>
+	
+	<table class='table table-bordered'>
+		<thead>
+			<tr>
+				<th>S.No</th>
+				<th>Employee Name</th>
+				<th>Employee Password</th>
+				<th>Contact Number</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for row in employee %}
+			<tr>
+				<td>{{forloop.counter}}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	
+	</table>
+
+{% endblock %}
